@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en" data-active="cleaning">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Instant quote calculators — demo</title>
+<meta name="description" content="Two live demos: a cleaning quote calculator and a med spa treatment price calculator.">
+<style>
+  :root{
+    --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --teal:#0f766e; --teal-soft:#ccfbf1; --violet:#7c3aed; --violet-soft:#ede9fe;
+    --accent:var(--teal); --accent-soft:var(--teal-soft);
+    --green:#059669;
+  }
+  html[data-active="medspa"]{ --accent:var(--violet); --accent-soft:var(--violet-soft); }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding-bottom:88px;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+
+  /* header + tabs */
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;padding:12px 0 8px}
+  .mark{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;transition:background .2s}
+  .brand h1{font-size:14px;margin:0;font-weight:700;line-height:1.2}
+  .brand p{margin:1px 0 0;font-size:11px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;padding-bottom:10px}
+  .tabs button{
+    flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 6px;
+    font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;
+  }
+  .tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* hero */
+  .hero{padding:18px 0 6px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);
+    font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+  .pill .dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .hero h2{font-size:27px;line-height:1.15;letter-spacing:-.02em;margin:10px 0 8px;font-weight:800}
+  .hero p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{font-size:11px;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:#334155}
+
+  /* cards */
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+  .card--accent{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 28%,transparent)}
+  h3{font-size:14px;margin:0 0 4px;font-weight:800}
+  .hint{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.45}
+
+  /* option rows */
+  .opts{display:flex;flex-direction:column;gap:7px}
+  .opt{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;background:#fff;
+    padding:11px 12px;cursor:pointer;transition:border-color .15s,background .15s;width:100%;text-align:left;font:inherit;color:inherit}
+  .opt[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .opt .tick{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:2px solid #cbd5e1;display:grid;place-items:center;margin-top:1px;transition:.15s}
+  .opt[aria-checked="true"] .tick{border-color:var(--accent);background:var(--accent)}
+  .opt .tick svg{opacity:0;width:11px;height:11px;color:#fff}
+  .opt[aria-checked="true"] .tick svg{opacity:1}
+  .opt .body{flex:1;min-width:0}
+  .opt .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .opt .name{font-size:14px;font-weight:700}
+  .opt .meta{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .opt .sub{display:block;font-size:11.5px;color:var(--muted);margin-top:1px;line-height:1.4}
+
+  /* small grid options */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .grid2 .opt{padding:10px}
+  .grid2 .opt .name{font-size:13px}
+
+  /* extras */
+  .check{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);
+    border-radius:11px;background:#fff;padding:10px 11px;cursor:pointer;font:inherit;color:inherit;width:100%;text-align:left}
+  .check[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .check .left{display:flex;align-items:center;gap:8px;min-width:0}
+  .check .box{flex:0 0 16px;width:16px;height:16px;border-radius:4px;border:1.5px solid #cbd5e1;display:grid;place-items:center}
+  .check[aria-checked="true"] .box{border-color:var(--accent);background:#fff}
+  .check .box svg{opacity:0;width:10px;height:10px;color:var(--accent)}
+  .check[aria-checked="true"] .box svg{opacity:1}
+  .check .label{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .check .amt{font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+  /* stepper */
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper button{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:#fff;
+    font-size:20px;font-weight:600;color:#334155;cursor:pointer}
+  .stepper button:active{background:#f1f5f9}
+  .stepper .val{flex:1;text-align:center;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+
+  /* summary */
+  .sum{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:12px}
+  .sum .top{padding:12px 14px;border-bottom:1px solid #f1f5f9}
+  .sum .eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .sum .label{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .sum .main{padding:14px}
+  .price{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+  .price .cur{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .range{font-size:12.5px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
+  .lines{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #f1f5f9;font-size:13px}
+  .lines li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;color:#334155}
+  .lines li b{font-variant-numeric:tabular-nums;font-weight:600}
+  .totrow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;margin-top:12px;padding-top:12px}
+  .totrow span{font-weight:800;font-size:14px}
+  .totrow b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .deposit{background:#f8fafc;border-radius:11px;padding:10px 12px;margin-top:12px;font-size:12.5px}
+  .deposit div{display:flex;justify-content:space-between;gap:10px}
+  .deposit div + div{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+  .deposit b{font-variant-numeric:tabular-nums}
+  .savings{background:#ecfdf5;color:#065f46;font-weight:700;font-size:13px;text-align:center;padding:10px;border-radius:11px;margin-top:10px}
+
+  /* form */
+  label.f{display:block;margin-top:10px}
+  label.f span{display:block;font-size:11.5px;font-weight:700;margin-bottom:4px;color:#334155}
+  label.f span i{color:var(--accent);font-style:normal}
+  input.f{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+  input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .cta{width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:800;
+    padding:15px;cursor:pointer;margin-top:12px}
+  .cta:active{transform:scale(.99)}
+  .fine{font-size:10.5px;color:var(--muted);text-align:center;margin:8px 0 0;line-height:1.4}
+  .success{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:14px;margin-top:12px}
+  .success h4{margin:0 0 4px;font-size:14px;color:#065f46}
+  .success p{margin:0;font-size:12.5px;color:#047857;line-height:1.45}
+  .success .ref{font-weight:800;font-variant-numeric:tabular-nums}
+
+  /* sticky bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);
+    backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .bar .in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .bar .lbl{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .bar .amt{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+  .bar .go{flex:0 0 auto;border:0;border-radius:11px;background:var(--accent);color:#fff;font:inherit;font-size:14px;
+    font-weight:800;padding:13px 22px;cursor:pointer}
+
+  .foot{font-size:10.5px;color:var(--muted);line-height:1.5;padding:16px 2px 8px;border-top:1px solid var(--line);margin-top:18px}
+  .demo-note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px 13px;font-size:11.5px;
+    color:#92400e;line-height:1.5;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="mark" data-mark>B</div>
+      <div>
+        <h1 data-bizname>Bright &amp; Co. Cleaning</h1>
+        <p data-bizcity>London</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Choose calculator">
+      <button role="tab" data-tab="cleaning" aria-selected="true">Cleaning · GBP</button>
+      <button role="tab" data-tab="medspa" aria-selected="false">Med spa · USD</button>
+    </div>
+  </header>
+
+  <!-- ============ CLEANING ============ -->
+  <div data-panel="cleaning">
+    <div class="hero">
+      <span class="pill"><span class="dot"></span>Holiday dates filling up</span>
+      <h2>Your holiday deep clean, priced in 30 seconds</h2>
+      <p>No phone call, no waiting for a quote. Answer a few questions and see exactly what your clean costs.</p>
+      <div class="chips">
+        <span class="chip">✓ Fully insured</span>
+        <span class="chip">✓ DBS-checked</span>
+        <span class="chip">✓ Price held 48h</span>
+      </div>
+    </div>
+
+    <section class="card card--accent">
+      <h3>When do you need us?</h3>
+      <div class="opts">
+        <button class="opt" data-group="season" data-set="season" data-value="christmas" aria-checked="true">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Before Christmas</span><span class="meta">Limited</span></span>
+          <span class="sub">20 Dec and earlier · peak pricing</span></span>
+        </button>
+        <button class="opt" data-group="season" data-set="season" data-value="january" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">January refresh</span><span class="meta">−5%</span></span>
+          <span class="sub">From 5 Jan · better availability</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>How big is your home?</h3>
+      <p class="hint">Pick the closest match — we confirm the exact size on the call.</p>
+      <div class="opts">
+        <button class="opt" data-group="size" data-set="size" data-value="1bed" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">1 bedroom</span><span class="meta">from £55</span></span></span>
+        </button>
+        <button class="opt" data-group="size" data-set="size" data-value="2bed" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">2 bedrooms</span><span class="meta">from £70</span></span></span>
+        </button>
+        <button class="opt" data-group="size" data-set="size" data-value="3bed" aria-checked="true">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">3 bedrooms</span><span class="meta">from £90</span></span>
+          <span class="sub">Family home — most popular</span></span>
+        </button>
+        <button class="opt" data-group="size" data-set="size" data-value="4bed" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">4 bedrooms</span><span class="meta">from £115</span></span></span>
+        </button>
+        <button class="opt" data-group="size" data-set="size" data-value="5bed" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">5+ bedrooms</span><span class="meta">from £140</span></span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Bathrooms</h3>
+      <p class="hint">First bathroom included · +£18 each after that</p>
+      <div class="stepper">
+        <button data-step="-1" data-what="baths" aria-label="Fewer bathrooms">−</button>
+        <div class="val" data-baths aria-live="polite">2</div>
+        <button data-step="1" data-what="baths" aria-label="More bathrooms">+</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>What kind of clean?</h3>
+      <div class="opts">
+        <button class="opt" data-group="condition" data-set="condition" data-value="standard" aria-checked="true">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Standard clean</span></span><span class="sub">Regular upkeep, tidy home</span></span>
+        </button>
+        <button class="opt" data-group="condition" data-set="condition" data-value="postParty" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Post-party clean</span><span class="meta">higher rate</span></span><span class="sub">Guests just left, extra mess</span></span>
+        </button>
+        <button class="opt" data-group="condition" data-set="condition" data-value="endOfTenancy" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">End of tenancy</span><span class="meta">higher rate</span></span><span class="sub">Moving out, needs to pass inspection</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Anything extra?</h3>
+      <p class="hint">Add as many as you like — each is priced separately.</p>
+      <div class="opts" style="gap:6px">
+        <button class="check" data-extra="oven" aria-checked="false">
+          <span class="left"><span class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="label">Inside oven</span></span><span class="amt">+£30</span></button>
+        <button class="check" data-extra="fridge" aria-checked="false">
+          <span class="left"><span class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="label">Inside fridge</span></span><span class="amt">+£20</span></button>
+        <button class="check" data-extra="blinds" aria-checked="false">
+          <span class="left"><span class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="label">Blinds</span></span><span class="amt">+£22</span></button>
+        <button class="check" data-extra="windows" aria-checked="false">
+          <span class="left"><span class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="label">Inside windows</span></span><span class="amt">+£25</span></button>
+        <button class="check" data-extra="laundry" aria-checked="false">
+          <span class="left"><span class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="label">Laundry &amp; ironing</span></span><span class="amt">+£30</span></button>
+        <button class="check" data-extra="carpets" aria-checked="false">
+          <span class="left"><span class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="label">Carpet shampoo</span></span><span class="amt">+£45</span></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>How often?</h3>
+      <div class="grid2">
+        <button class="opt" data-group="freq" data-set="freq" data-value="oneOff" aria-checked="true">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">One-off</span></span><span class="sub">No commitment</span></span>
+        </button>
+        <button class="opt" data-group="freq" data-set="freq" data-value="fortnightly" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Fortnightly</span></span><span class="sub">−10%</span></span>
+        </button>
+        <button class="opt" data-group="freq" data-set="freq" data-value="weekly" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Weekly</span></span><span class="sub">−15%</span></span>
+        </button>
+      </div>
+    </section>
+
+    <div class="sum">
+      <div class="top">
+        <div class="eyebrow">Your estimate</div>
+        <div class="label" data-label="clean">3 bedrooms · 2 bath · One-off</div>
+      </div>
+      <div class="main">
+        <div class="price"><span data-price="clean" aria-live="polite">£124</span><span class="cur">GBP</span></div>
+        <div class="range" data-range="clean"></div>
+        <ul class="lines" data-lines="clean"></ul>
+        <div class="totrow"><span>Total</span><b data-total="clean">£124</b></div>
+        <div class="deposit">
+          <div><span>25% deposit to lock the date</span><b data-deposit="clean">£31</b></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" id="clean-form">
+      <h3>Lock in my price</h3>
+      <p class="hint">We'll confirm your estimate and send a written quote. No payment needed now.</p>
+      <label class="f"><span>Your name <i>*</i></span><input class="f" id="c-name" autocomplete="name" placeholder="Amara Okonkwo"></label>
+      <div class="two">
+        <label class="f"><span>Email <i>*</i></span><input class="f" id="c-email" type="email" autocomplete="email" placeholder="you@email.com"></label>
+        <label class="f"><span>Phone <i>*</i></span><input class="f" id="c-phone" type="tel" autocomplete="tel" placeholder="07700 900123"></label>
+      </div>
+      <label class="f"><span>Postcode</span><input class="f" id="c-post" autocomplete="postal-code" placeholder="SW1A 1AA"></label>
+      <button class="cta" data-submit="clean">Lock in my price →</button>
+      <div id="c-success" hidden></div>
+      <p class="fine">We only use your details to send your quote. No spam.</p>
+    </section>
+
+    <p class="foot">Estimates are based on the details you select and are confirmed after a 2-minute call. Holiday dates before 20 December are limited.</p>
+  </div>
+
+  <!-- ============ MED SPA ============ -->
+  <div data-panel="medspa" hidden>
+    <div class="hero">
+      <span class="pill"><span class="dot"></span>NYE appointments open</span>
+      <h2>Know your price before you book</h2>
+      <p>Build your treatment plan and see a real number instantly — including any offers you qualify for.</p>
+      <div class="chips">
+        <span class="chip">✓ Licensed providers</span>
+        <span class="chip">✓ No membership needed</span>
+        <span class="chip">✓ Financing</span>
+      </div>
+    </div>
+
+    <section class="card card--accent">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="flex:1">
+          <h3 style="margin:0">New Year Glow offer</h3>
+          <p class="hint" style="margin:2px 0 0">10% off your first visit. Applied automatically.</p>
+        </div>
+        <button class="check" data-toggle="promo" aria-checked="true" style="width:auto;padding:8px 10px">
+          <span class="left"><span class="label" style="font-size:12px">10% on</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>What are you interested in?</h3>
+      <div class="opts">
+        <button class="opt" data-group="treatment" data-set="treatment" data-value="botox" aria-checked="true">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Botox / Dysport</span><span class="meta">$13/unit</span></span><span class="sub">Forehead, frown lines, crow's feet</span></span>
+        </button>
+        <button class="opt" data-group="treatment" data-set="treatment" data-value="filler" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Dermal filler</span><span class="meta">$650/syringe</span></span><span class="sub">Lips, cheeks, jawline</span></span>
+        </button>
+        <button class="opt" data-group="treatment" data-set="treatment" data-value="laser" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Laser resurfacing</span><span class="meta">$265/session</span></span><span class="sub">Texture, tone, pigmentation</span></span>
+        </button>
+        <button class="opt" data-group="treatment" data-set="treatment" data-value="contouring" aria-checked="false">
+          <span class="tick"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="body"><span class="row"><span class="name">Body contouring</span><span class="meta">$550/area</span></span><span class="sub">Abdomen, flanks, arms</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 data-unitlabel>How many units?</h3>
+      <p class="hint" data-qtyhint>Most patients: 20–30 units for glabella and forehead</p>
+      <div class="stepper">
+        <button data-step="-1" data-what="qty" aria-label="Fewer">−</button>
+        <div class="val" data-qty aria-live="polite">20</div>
+        <button data-step="1" data-what="qty" aria-label="More">+</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Timing &amp; membership</h3>
+      <div class="opts" style="gap:6px;margin-top:8px">
+        <button class="check" data-group="mseason" data-set="mseason" data-value="december" aria-checked="true">
+          <span class="left"><span class="label">Before New Year's Eve</span></span><span class="amt">book early</span></button>
+        <button class="check" data-group="mseason" data-set="mseason" data-value="january" aria-checked="false">
+          <span class="left"><span class="label">January</span></span><span class="amt">−6%</span></button>
+        <button class="check" data-toggle="member" aria-checked="false">
+          <span class="left"><span class="label">Glow Club member</span></span><span class="amt">−10%</span></button>
+      </div>
+    </section>
+
+    <div class="sum">
+      <div class="top">
+        <div class="eyebrow">Your estimate</div>
+        <div class="label" data-label="medi">Botox / Dysport — 20 units</div>
+      </div>
+      <div class="main">
+        <div class="price"><span data-price="medi" aria-live="polite">$234</span><span class="cur">USD</span></div>
+        <div class="range" data-range="medi"></div>
+        <div class="totrow"><span>Total</span><b data-total="medi">$234</b></div>
+        <div class="deposit">
+          <div><span>Deposit to book</span><b data-deposit="medi">$47</b></div>
+          <div><span>Or 12 monthly payments</span><b data-finance>$20/mo</b></div>
+        </div>
+        <div class="savings" data-savings hidden></div>
+      </div>
+    </div>
+
+    <section class="card" id="medi-form">
+      <h3>Request this quote</h3>
+      <p class="hint">We'll confirm your estimate and book your free consultation.</p>
+      <label class="f"><span>Your name <i>*</i></span><input class="f" id="m-name" autocomplete="name" placeholder="Jordan Blake"></label>
+      <div class="two">
+        <label class="f"><span>Email <i>*</i></span><input class="f" id="m-email" type="email" autocomplete="email" placeholder="you@email.com"></label>
+        <label class="f"><span>Phone <i>*</i></span><input class="f" id="m-phone" type="tel" autocomplete="tel" placeholder="(512) 555-0148"></label>
+      </div>
+      <button class="cta" data-submit="medi">Request this quote →</button>
+      <div id="m-success" hidden></div>
+      <p class="fine">Prices are examples and confirmed at consultation.</p>
+    </section>
+
+    <p class="foot">Prices are examples for illustration and are confirmed at consultation. Treatment suitability is determined by a licensed provider.</p>
+  </div>
+
+  <div class="demo-note">
+    <strong>Demo for pitching.</strong> These prices are illustrative, not a real business's rates. Built to show prospects what their customers would experience.
+  </div>
+
+</div>
+
+<div class="bar">
+  <div class="in">
+    <div style="flex:1;min-width:0">
+      <div class="lbl">Estimate</div>
+      <div class="amt" data-price-both>£124</div>
+    </div>
+    <button class="go" data-scroll>Continue</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var state={
+    clean:{size:'3bed',baths:2,condition:'standard',extras:[],freq:'oneOff',season:'christmas'},
+    medi:{treatment:'botox',qty:{botox:20,filler:1,laser:3,contouring:1},member:false,promo:true,season:'december'}
+  };
+
+  var CLEAN={
+    base:{'1bed':55,'2bed':70,'3bed':90,'4bed':115,'5bed':140},
+    bathEach:18,
+    cond:{standard:1,postParty:1.12,endOfTenancy:1.25},
+    extras:{oven:30,fridge:20,blinds:22,windows:25,laundry:30,carpets:45},
+    extraNames:{oven:'Inside oven',fridge:'Inside fridge',blinds:'Blinds',windows:'Inside windows',laundry:'Laundry & ironing',carpets:'Carpet shampoo'},
+    freq:{oneOff:0,fortnightly:0.10,weekly:0.15},
+    season:{christmas:1.15,january:0.95},
+    min:65
+  };
+
+  var MEDI={
+    t:{
+      botox:{name:'Botox / Dysport',unit:'units',price:13,min:220,minQ:10,maxQ:80,step:2},
+      filler:{name:'Dermal filler',unit:'syringes',price:650,min:0,minQ:1,maxQ:6,step:1},
+      laser:{name:'Laser resurfacing',unit:'sessions',price:265,min:0,minQ:1,maxQ:6,step:1},
+      contouring:{name:'Body contouring',unit:'areas',price:550,min:0,minQ:1,maxQ:8,step:1}
+    },
+    breaks:{botox:[],filler:[{q:3,d:0.08},{q:5,d:0.12}],laser:[{q:3,d:0.10},{q:6,d:0.18}],contouring:[{q:4,d:0.10}]},
+    memberDiscount:0.10,promoDiscount:0.15,cap:0.25,
+    season:{december:1,january:0.94}
+  };
+
+  function gbp(n){return '£'+Math.round(n).toLocaleString('en-GB');}
+  function usd(n){return '$'+Math.round(n).toLocaleString('en-US');}
+
+  function cleanCalc(){
+    var s=state.clean;
+    var sub=CLEAN.base[s.size]+Math.max(0,s.baths-1)*CLEAN.bathEach;
+    var condUp=Math.round(sub*(CLEAN.cond[s.condition]-1));
+    if(condUp){sub+=condUp;}
+    s.extras.forEach(function(e){sub+=CLEAN.extras[e];});
+    sub=Math.max(sub,CLEAN.min);
+    var seasonAmt=Math.round(sub*(CLEAN.season[s.season]-1));
+    var afterSeason=sub+seasonAmt;
+    var disc=Math.round(afterSeason*CLEAN.freq[s.freq]);
+    var total=Math.max(afterSeason-disc,CLEAN.min);
+    return {sub:sub,condUp:condUp,seasonAmt:seasonAmt,disc:disc,total:total};
+  }
+
+  function mediCalc(){
+    var s=state.medi,t=MEDI.t[s.treatment],q=s.qty[s.treatment];
+    var sub=Math.max(Math.round(q*t.price),t.min);
+    var seasonAmt=Math.round(sub*(MEDI.season[s.season]-1));
+    var afterSeason=sub+seasonAmt;
+    var vol=0;MEDI.breaks[s.treatment].forEach(function(b){if(q>=b.q)vol=b.d;});
+    var raw=vol+(s.member?MEDI.memberDiscount:0)+(s.promo?MEDI.promoDiscount:0);
+    var capped=raw>MEDI.cap;
+    var rate=Math.min(raw,MEDI.cap);
+    // Match the tested engine exactly: when the cap bites the discount rounds DOWN,
+    // so the stated 25% maximum is never exceeded by a rounding artefact.
+    var disc=capped?Math.floor(afterSeason*rate):Math.round(afterSeason*rate);
+    return {sub:sub,seasonAmt:seasonAmt,total:afterSeason-disc,rate:rate,raw:raw,disc:disc,capped:capped};
+  }
+
+  function money(sel,txt){document.querySelectorAll(sel).forEach(function(n){n.textContent=txt;});}
+
+  function paint(){
+    var c=cleanCalc(),m=mediCalc();
+    var isClean=root.getAttribute('data-active')==='cleaning';
+
+    money('[data-price="clean"]',gbp(c.total));
+    money('[data-range="clean"]','Typical range '+gbp(c.total*0.94)+' – '+gbp(c.total*1.06));
+    money('[data-deposit="clean"]',gbp(c.total*0.25));
+    money('[data-total="clean"]',gbp(c.total));
+    money('[data-baths]',String(state.clean.baths));
+    money('[data-price="medi"]',usd(m.total));
+    money('[data-range="medi"]','Typical range '+usd(m.total*0.95)+' – '+usd(m.total*1.05));
+    money('[data-deposit="medi"]',usd(m.total*0.2));
+    money('[data-finance]',usd(m.total/12)+'/mo');
+    money('[data-total="medi"]',usd(m.total));
+    money('[data-price-both]',isClean?gbp(c.total):usd(m.total));
+
+    // cleaning line items
+    var s=state.clean;
+    var html='<li><span>'+(s.size==='5bed'?'5+ bed home':s.size.charAt(0)+' bed home')+' — base clean</span><b>'+gbp(CLEAN.base[s.size])+'</b></li>';
+    if(s.baths>1)html+='<li><span>'+(s.baths-1)+' extra bathroom'+((s.baths-1)>1?'s':'')+'</span><b>'+gbp((s.baths-1)*CLEAN.bathEach)+'</b></li>';
+    s.extras.forEach(function(e){html+='<li><span>'+CLEAN.extraNames[e]+'</span><b>'+gbp(CLEAN.extras[e])+'</b></li>';});
+    if(c.condUp)html+='<li><span>'+(s.condition==='postParty'?'Post-party':'End of tenancy')+'</span><b>+'+gbp(c.condUp)+'</b></li>';
+    if(c.seasonAmt)html+='<li><span>'+(s.season==='christmas'?'Holiday peak (+15%)':'January refresh (−5%)')+'</span><b style="color:'+(c.seasonAmt<0?'#059669':'inherit')+'">'+(c.seasonAmt>0?'+':'')+gbp(c.seasonAmt)+'</b></li>';
+    if(c.disc)html+='<li><span>'+(s.freq==='weekly'?'Weekly (−15%)':'Fortnightly (−10%)')+'</span><b style="color:#059669">−'+gbp(c.disc)+'</b></li>';
+    document.querySelectorAll('[data-lines="clean"]').forEach(function(n){n.innerHTML=html;});
+
+    // dynamic labels
+    var freqTxt={oneOff:'One-off',fortnightly:'Fortnightly',weekly:'Weekly'}[s.freq];
+    var condTxt={standard:'standard clean',postParty:'post-party clean',endOfTenancy:'end-of-tenancy clean'}[s.condition];
+    money('[data-label="clean"]',(s.size==='5bed'?'5+ bedrooms':s.size.charAt(0)+' bedrooms')+' · '+s.baths+' bath · '+condTxt+' · '+freqTxt);
+
+    var t=MEDI.t[state.medi.treatment],q=state.medi.qty[state.medi.treatment];
+    money('[data-unitlabel]','How many '+t.unit+'?');
+    money('[data-qty]',String(q));
+    money('[data-qtyhint]',state.medi.treatment==='botox'?'Most patients: 20–30 units for glabella and forehead':'Most patients start with 1–2 '+t.unit);
+    money('[data-label="medi"]',t.name+' — '+q+' '+(q===1?t.unit.replace(/s$/,''):t.unit));
+
+    var sav=document.querySelector('[data-savings]');
+    var saved=Math.round(m.total/(1-m.rate))-m.total;
+    if(m.rate>0){sav.hidden=false;sav.textContent='You save '+usd(saved)+' with current offers';}else{sav.hidden=true;}
+
+    // header brand
+    document.querySelector('[data-mark]').textContent=isClean?'B':'L';
+    document.querySelector('[data-bizname]').textContent=isClean?'Bright & Co. Cleaning':'Lumière Aesthetics';
+    document.querySelector('[data-bizcity]').textContent=isClean?'London':'Austin, TX';
+  }
+
+  // tabs
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var target=btn.getAttribute('data-tab');
+      root.setAttribute('data-active',target);
+      document.querySelectorAll('[data-tab]').forEach(function(b){b.setAttribute('aria-selected',String(b===btn));});
+      document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.getAttribute('data-panel')!==target;});
+      window.scrollTo({top:0,behavior:'smooth'});
+      paint();
+    });
+  });
+
+  // option picks
+  document.addEventListener('click',function(ev){
+    var el=ev.target.closest('[data-set]');
+    if(el){
+      var group=el.getAttribute('data-group'),val=el.getAttribute('data-value');
+      document.querySelectorAll('[data-group="'+group+'"]').forEach(function(n){n.setAttribute('aria-checked',String(n===el));});
+      if(group==='size')state.clean.size=val;
+      if(group==='condition')state.clean.condition=val;
+      if(group==='freq')state.clean.freq=val;
+      if(group==='season')state.clean.season=val;
+      if(group==='treatment')state.medi.treatment=val;
+      if(group==='mseason')state.medi.season=val;
+      paint();return;
+    }
+    var ex=ev.target.closest('[data-extra]');
+    if(ex){
+      var key=ex.getAttribute('data-extra'),on=ex.getAttribute('aria-checked')==='true';
+      ex.setAttribute('aria-checked',String(!on));
+      var i=state.clean.extras.indexOf(key);
+      if(!on&&i<0)state.clean.extras.push(key);
+      if(on&&i>=0)state.clean.extras.splice(i,1);
+      paint();return;
+    }
+    var tg=ev.target.closest('[data-toggle]');
+    if(tg){
+      var on2=tg.getAttribute('aria-checked')==='true';
+      tg.setAttribute('aria-checked',String(!on2));
+      if(tg.getAttribute('data-toggle')==='member')state.medi.member=!on2;
+      if(tg.getAttribute('data-toggle')==='promo')state.medi.promo=!on2;
+      paint();return;
+    }
+    var st=ev.target.closest('[data-step]');
+    if(st){
+      var dir=parseInt(st.getAttribute('data-step'),10);
+      if(st.getAttribute('data-what')==='baths'){
+        state.clean.baths=Math.min(8,Math.max(1,state.clean.baths+dir));
+      }else{
+        var tt=MEDI.t[state.medi.treatment],cur=state.medi.qty[state.medi.treatment];
+        state.medi.qty[state.medi.treatment]=Math.min(tt.maxQ,Math.max(tt.minQ,cur+dir*tt.step));
+      }
+      paint();return;
+    }
+    var sc=ev.target.closest('[data-scroll]');
+    if(sc){
+      var isClean=root.getAttribute('data-active')==='cleaning';
+      document.getElementById(isClean?'clean-form':'medi-form').scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+  });
+
+  // submit -> demo confirmation (no backend on this static page)
+  document.querySelectorAll('[data-submit]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var which=btn.getAttribute('data-submit');
+      var pre=which==='clean'?'c':'m';
+      var name=document.getElementById(pre+'-name').value.trim();
+      var email=document.getElementById(pre+'-email').value.trim();
+      var phone=document.getElementById(pre+'-phone').value.trim();
+      var box=document.getElementById(pre+'-success');
+
+      if(name.length<2||!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)||phone.length<7){
+        box.hidden=false;
+        box.className='success';
+        box.style.background='#fef2f2';box.style.borderColor='#fecaca';
+        box.innerHTML='<h4 style="color:#991b1b">Please check your details</h4><p style="color:#b91c1c">Name, a valid email and a phone number are needed.</p>';
+        return;
+      }
+
+      var ref='';
+      for(var i=0;i<5;i++){ref+='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)];}
+      var isClean=which==='clean';
+      var total=isClean?gbp(cleanCalc().total):usd(mediCalc().total);
+
+      box.hidden=false;
+      box.className='success';
+      box.style.background='#ecfdf5';box.style.borderColor='#a7f3d0';
+      box.innerHTML='<h4>'+(isClean?'Request received — your date is held':'Consultation request sent')+'</h4>'+
+        '<p>Thanks '+name.split(' ')[0]+'. Your reference is <span class="ref">'+ref+'</span>. '+
+        'We have your estimate of <strong>'+total+'</strong> and will confirm shortly.</p>'+
+        '<a class="cta" style="display:block;text-align:center;text-decoration:none;background:#25D366;margin-top:12px" '+
+        'href="https://wa.me/'+(isClean?'447700900123':'15125550148')+'?text='+encodeURIComponent('Hi — I would like to book this quote. Ref '+ref+'. Estimate '+total+'.')+'" '+
+        'target="_blank" rel="noopener">Send this quote on WhatsApp</a>'+
+        '<div style="font-size:11px;color:#047857;margin-top:8px">Demo mode — nothing was sent.</div>';
+      box.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  });
+
+  paint();
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67d5386fbdca657',t:'MTc5NjkxNjk5OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67d5386fbdca657',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
